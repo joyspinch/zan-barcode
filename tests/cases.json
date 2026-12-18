@@ -1,0 +1,7 @@
+{
+  "barcode_qr": {
+    "arc": true,
+    "out": "tests/conformance/barcode_qr.out",
+    "src": "tests/conformance/barcode_qr.zan"
+  }
+}
