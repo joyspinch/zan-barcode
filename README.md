@@ -210,5 +210,5 @@ conformance `barcode_qr`（42 条断言）：
 
 ## 放置
 
-`packages/Zan.Barcode` —— 命名空间 `Zan.Barcode`，**不依赖任何其它包**
+`.zan-packages/Zan.Barcode` —— 命名空间 `Zan.Barcode`，**不依赖任何其它包**
 （图像格式转换由调用方做：图像库给 ARGB，本包收亮度平面）。
