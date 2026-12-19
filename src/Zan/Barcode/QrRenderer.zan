@@ -38,24 +38,22 @@ public class QrRenderer {
             return new int[0];
         }
         int side = (int)sideL;
-        int rowBytes = (int)rowBytesL;
         int[] outp = new int[(int)pixelsL];
-        nint basePtr = (nint)outp;
         bool[] modules = mx.modules;
 
-        // 生成单条浅色背景扫描线并按行 NativeMemory.Copy 填充上下静区
+        // 生成单条浅色背景扫描线并按行 Array.Copy 填充上下静区
         int marginPx = margin * scale;
         if (marginPx > 0) {
             for (int x = 0; x < side; x = x + 1) { outp[x] = light; }
             for (int y = 1; y < marginPx; y = y + 1) {
-                NativeMemory.Copy(basePtr + y * rowBytes, basePtr, rowBytes);
+                Array.Copy(outp, 0, outp, y * side, side);
             }
             int botStart = (margin + msize) * scale;
             for (int y = botStart; y < side; y = y + 1) {
-                NativeMemory.Copy(basePtr + y * rowBytes, basePtr, rowBytes);
+                Array.Copy(outp, 0, outp, y * side, side);
             }
         }
-        // 每模块行仅渲染首条像素扫描线，再整行 NativeMemory.Copy 复制剩余 scale-1 行
+        // 每模块行仅渲染首条像素扫描线，再整行 Array.Copy 复制剩余 scale-1 行
         for (int row = 0; row < msize; row = row + 1) {
             int y0 = (row + margin) * scale;
             int rowBase = y0 * side;
@@ -70,9 +68,8 @@ public class QrRenderer {
                 px = px + scale;
             }
             for (int x = 0; x < marginPx; x = x + 1) { outp[px + x] = light; }
-            nint srcRow = basePtr + y0 * rowBytes;
             for (int s = 1; s < scale; s = s + 1) {
-                NativeMemory.Copy(srcRow + s * rowBytes, srcRow, rowBytes);
+                Array.Copy(outp, rowBase, outp, (y0 + s) * side, side);
             }
         }
         return outp;
