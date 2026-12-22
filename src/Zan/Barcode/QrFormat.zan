@@ -12,7 +12,7 @@ namespace Zan.Barcode;
 //
 // 编码侧与解码侧共用这一份：格式信息的两个副本（一份在左上、一份在左下）
 // 可能只被污损了一份，所以解码时两份都读，取能纠回来的那份。
-public class QrFormat {
+internal class QrFormat {
 
     // 格式信息里的掩码常量（标准规定）。
     static int FORMAT_MASK = 0x5412;

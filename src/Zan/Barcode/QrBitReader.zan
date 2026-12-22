@@ -5,7 +5,7 @@ namespace Zan.Barcode;
 // **为什么单独一个类**：分段解析要反复"读 n 位"，而"位不够了"必须能被
 // 察觉——**读越界不是"返回 0"，是"解析失败"**。把边界检查收在这里，
 // 解析代码就不用到处判断。
-public class QrBitReader {
+internal class QrBitReader {
     // 数据码字。
     int[] data;
     // 已读到的位下标。
