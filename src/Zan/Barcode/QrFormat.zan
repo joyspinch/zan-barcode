@@ -62,11 +62,11 @@ internal class QrFormat {
         }
     }
 
-    static int[] cachedCodes = null;
+    static int[]? cachedCodes = null;
     private static object codeLock = new object();
 
-    static int[] FormatCodes() {
-        int[] cached = QrFormat.cachedCodes;
+    static int[]? FormatCodes() {
+        int[]? cached = QrFormat.cachedCodes;
         if (cached != null) { return cached; }
         lock (QrFormat.codeLock) {
             if (QrFormat.cachedCodes == null) {
@@ -86,8 +86,8 @@ internal class QrFormat {
 
     // 解码 15 位格式信息：找汉明距离最近的合法码字。
     // 距离 > 3 返回 null（这 15 位不是格式信息）。
-    public static QrFormatInfo DecodeBits(int raw) {
-        int[] codes = QrFormat.FormatCodes();
+    public static QrFormatInfo? DecodeBits(int raw) {
+        int[]? codes = QrFormat.FormatCodes();
         int best = -1;
         int bestDist = 99;
         for (int data = 0; data < 32; data = data + 1) {
@@ -118,7 +118,7 @@ internal class QrFormat {
     // (8,7)；bit 7 -> (8,8)；bit 8 -> (7,8)；bit 9..14 -> (x=14-i, y=8)。
     // 第二份（左下 + 右上）：bit 0..7 -> (x=size-1-i, y=8)；bit 8..14 ->
     // (x=8, y=size-15+i)。
-    public static QrFormatInfo ReadMatrix(bool[] modules, int size) {
+    public static QrFormatInfo? ReadMatrix(bool[] modules, int size) {
         if (modules == null || size < 21 || (long)size * (long)size > (long)modules.Length) { return null; }
         int copy1 = 0;
         for (int i = 0; i <= 5; i = i + 1) {
@@ -139,8 +139,8 @@ internal class QrFormat {
             if (modules[(size - 15 + i) * size + 8]) { copy2 = copy2 | (1 << i); }
         }
 
-        QrFormatInfo a = QrFormat.DecodeBits(copy1);
-        QrFormatInfo b = QrFormat.DecodeBits(copy2);
+        QrFormatInfo? a = QrFormat.DecodeBits(copy1);
+        QrFormatInfo? b = QrFormat.DecodeBits(copy2);
         if (a != null && b != null) {
             // 两份都能纠：取纠正比特少的那个（更可信）。
             return a.errorsCorrected <= b.errorsCorrected ? a : b;

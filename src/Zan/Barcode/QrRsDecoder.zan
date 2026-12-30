@@ -16,25 +16,25 @@ public class QrRsDecoder {
             if (block[i] < 0 || block[i] > 255) { return false; }
         }
 
-        int[] synd = QrRsDecoder.Syndromes(block, ecLen);
+        int[]? synd = QrRsDecoder.Syndromes(block, ecLen);
         bool clean = true;
         for (int i = 0; i < ecLen; i = i + 1) {
             if (synd[i] != 0) { clean = false; break; }
         }
         if (clean) { return true; }
 
-        int[][] eo = QrRsDecoder.ErrorLocatorAndEvaluator(synd, ecLen);
+        int[][]? eo = QrRsDecoder.ErrorLocatorAndEvaluator(synd, ecLen);
         if (eo == null) { return false; }
         int[] lambda = eo[0];
         int[] omega = eo[1];
         int nerr = lambda.Length - 1;
         if (nerr <= 0 || nerr > ecLen / 2) { return false; }
 
-        List<int> positions = QrRsDecoder.ErrorPositions(lambda, n, nerr);
+        List<int>? positions = QrRsDecoder.ErrorPositions(lambda, n, nerr);
         if (positions == null) { return false; }
 
-        int[] expArr = QrSpec.GfExpTable();
-        int[] logArr = QrSpec.GfLogTable();
+        int[]? expArr = QrSpec.GfExpTable();
+        int[]? logArr = QrSpec.GfLogTable();
         Span<int> exp = new Span<int>((nint)expArr, 512);
         Span<int> log = new Span<int>((nint)logArr, 256);
 
@@ -83,13 +83,13 @@ public class QrRsDecoder {
     }
 
     // 伴随式 S_i = r(α^i)，i = 0..ecLen-1（Span 直查 GF 指数/对数表 + 预提 logX，消除逐字节 GfMul 调用）。
-    public static int[] Syndromes(int[] block, int ecLen) {
+    public static int[]? Syndromes(int[] block, int ecLen) {
         if (block == null || ecLen <= 0) { return new int[0]; }
         int[] synd = new int[ecLen];
         int n = block.Length;
         if (n == 0) { return synd; }
-        int[] expArr = QrSpec.GfExpTable();
-        int[] logArr = QrSpec.GfLogTable();
+        int[]? expArr = QrSpec.GfExpTable();
+        int[]? logArr = QrSpec.GfLogTable();
         Span<int> exp = new Span<int>((nint)expArr, 512);
         Span<int> log = new Span<int>((nint)logArr, 256);
         Span<int> blk = new Span<int>((nint)block, n);
@@ -116,7 +116,7 @@ public class QrRsDecoder {
 
     // Berlekamp-Massey + Forney 求值多项式：返回 [Λ, Ω]（Λ(0)=1 归一化），失败返回 null。
     // 全程在固定长度工作缓冲原地迭代，消除 Sugiyama 欧几里得的多项式临时堆分配。
-    public static int[][] ErrorLocatorAndEvaluator(int[] synd, int ecLen) {
+    public static int[][]? ErrorLocatorAndEvaluator(int[]? synd, int ecLen) {
         if (synd == null || ecLen <= 0) { return null; }
         int copyLen = synd.Length < ecLen ? synd.Length : ecLen;
         bool allZero = true;
@@ -125,8 +125,8 @@ public class QrRsDecoder {
         }
         if (allZero) { return null; }
 
-        int[] expArr = QrSpec.GfExpTable();
-        int[] logArr = QrSpec.GfLogTable();
+        int[]? expArr = QrSpec.GfExpTable();
+        int[]? logArr = QrSpec.GfLogTable();
         Span<int> exp = new Span<int>((nint)expArr, 512);
         Span<int> log = new Span<int>((nint)logArr, 256);
 
@@ -224,12 +224,12 @@ public class QrRsDecoder {
     }
 
     // 增量 Chien 搜索：每步仅将各项乘以 α^{-i}，单缓冲切片消除二次分配与逐点重算幂次。
-    public static List<int> ErrorPositions(int[] lambda, int n, int expected) {
+    public static List<int>? ErrorPositions(int[] lambda, int n, int expected) {
         List<int> outp = new List<int>();
         if (lambda == null || lambda.Length == 0) { return null; }
         int deg = lambda.Length - 1;
-        int[] expArr = QrSpec.GfExpTable();
-        int[] logArr = QrSpec.GfLogTable();
+        int[]? expArr = QrSpec.GfExpTable();
+        int[]? logArr = QrSpec.GfLogTable();
         Span<int> exp = new Span<int>((nint)expArr, 512);
         Span<int> log = new Span<int>((nint)logArr, 256);
 
@@ -302,8 +302,8 @@ public class QrRsDecoder {
     // 升幂多项式在点 p 处的值：Σ coeff[i]·p^i（Horner 递推 + 直接查表）。
     public static int Eval(int[] coeff, int p) {
         if (coeff == null || coeff.Length == 0) { return 0; }
-        int[] expArr = QrSpec.GfExpTable();
-        int[] logArr = QrSpec.GfLogTable();
+        int[]? expArr = QrSpec.GfExpTable();
+        int[]? logArr = QrSpec.GfLogTable();
         Span<int> exp = new Span<int>((nint)expArr, 512);
         Span<int> log = new Span<int>((nint)logArr, 256);
         return QrRsDecoder.EvalFast(coeff, p, exp, log);

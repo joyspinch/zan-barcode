@@ -144,17 +144,17 @@ public class QrSpec {
 
     // 功能图形（不可放数据/掩码）地图：true = 功能模块，编解码共用同一份实现。
     private static object cacheLock = new object();
-    static bool[][] fnCache = null;
+    static bool[][]? fnCache = null;
 
     // 内部只读共享模板（编码器/解码器只读访问，保留线程安全双重检查锁，免除每次编码整矩阵复制）。
-    internal static bool[] FunctionMapReadOnly(int ver) {
+    internal static bool[]? FunctionMapReadOnly(int ver) {
         if (ver < 1 || ver > 40) { return QrSpec.BuildFunctionMap(ver); }
-        bool[][] cache = QrSpec.fnCache;
+        bool[][]? cache = QrSpec.fnCache;
         if (cache != null) {
             bool[] hit = cache[ver];
             if (hit != null) { return hit; }
         }
-        bool[] cached = null;
+        bool[]? cached = null;
         lock (QrSpec.cacheLock) {
             if (QrSpec.fnCache == null) { QrSpec.fnCache = new bool[41][]; }
             cached = QrSpec.fnCache[ver];
@@ -169,9 +169,9 @@ public class QrSpec {
     // 覆盖三个定位图形及分隔带、定时/校正图形、版本/格式信息区与固定深色模块。
     // 按版本惰性缓存模板，对外返回安全副本，避免重复标定全矩阵。
     public static bool[] FunctionMap(int ver) {
-        bool[] cached = QrSpec.FunctionMapReadOnly(ver);
-        bool[] copy = new bool[cached.Length];
-        Array.Copy(cached, copy, cached.Length);
+        bool[]? cached = QrSpec.FunctionMapReadOnly(ver);
+        bool[] copy = new bool[cached!.Length];
+        Array.Copy(cached, copy, cached!.Length);
         return copy;
     }
 
@@ -249,8 +249,8 @@ public class QrSpec {
 
     // ---- GF(256) 算术（本原多项式 0x11D，生成元 α = 2） --------------------
 
-    static int[] gfExp = null;
-    static int[] gfLog = null;
+    static int[]? gfExp = null;
+    static int[]? gfLog = null;
 
     // 首次调用时在锁内构建完 GF(256) 指数/对数表并先发布 gfLog 再发布 gfExp，避免并发读到半初始化态。
     static void EnsureGf() {
@@ -272,12 +272,12 @@ public class QrSpec {
         }
     }
 
-    internal static int[] GfExpTable() {
+    internal static int[]? GfExpTable() {
         QrSpec.EnsureGf();
         return gfExp;
     }
 
-    internal static int[] GfLogTable() {
+    internal static int[]? GfLogTable() {
         QrSpec.EnsureGf();
         return gfLog;
     }
@@ -333,8 +333,8 @@ public class QrSpec {
     // 提升 GF 表查表与融合移位+异或为单遍循环，消除每字节两次循环及每次乘法的 EnsureGf 调用。
     internal static void RsRemainderSlice(int[] data, int offset, int dataLen, int[] gen, int[] outEc, int outOff) {
         QrSpec.EnsureGf();
-        int[] exp = gfExp;
-        int[] log = gfLog;
+        int[]? exp = gfExp;
+        int[]? log = gfLog;
         int deg = gen.Length;
         for (int j = 0; j < deg; j = j + 1) { outEc[outOff + j] = 0; }
         int degM1 = deg - 1;

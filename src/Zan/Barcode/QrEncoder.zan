@@ -10,11 +10,11 @@ public class QrEncoder {
     public static int MODE_BYTE = 4;
 
     static string ALNUM_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
-    static int[] alnumLut = null;
+    static int[]? alnumLut = null;
     private static object lutLock = new object();
 
-    static int[] GetAlnumLut() {
-        int[] t = QrEncoder.alnumLut;
+    static int[]? GetAlnumLut() {
+        int[]? t = QrEncoder.alnumLut;
         if (t != null) { return t; }
         lock (QrEncoder.lutLock) {
             if (QrEncoder.alnumLut != null) { return QrEncoder.alnumLut; }
@@ -34,9 +34,9 @@ public class QrEncoder {
             throw new BarcodeException(BarcodeError.TooLong, "content too long for QR version 40");
         }
         int segCount = 0;
-        int[] segModes = null;
-        int[] segStarts = null;
-        int[] segLens = null;
+        int[] segModes;
+        int[] segStarts;
+        int[] segLens;
         QrEncoder.BuildSegmentSpans(text, out segModes, out segStarts, out segLens, out segCount);
         int ver = QrEncoder.PickVersionSpans(segModes, segLens, segCount, ecl);
         if (ver < 0) {
@@ -87,7 +87,7 @@ public class QrEncoder {
             outCount = 0;
             return;
         }
-        int[] lut = QrEncoder.GetAlnumLut();
+        int[]? lut = QrEncoder.GetAlnumLut();
         int len = text.Length;
         int[] rModes = new int[16];
         int[] rStarts = new int[16];
@@ -201,7 +201,7 @@ public class QrEncoder {
 
     // 紧致位打包直接写入 cw：消除全部 List<int> 逐 bit 堆分配与二次 unpack。
     static void WriteSegmentSpans(string text, int[] modes, int[] starts, int[] lens, int count, int ver, QrEcl ecl, int[] cw) {
-        int[] lut = QrEncoder.GetAlnumLut();
+        int[]? lut = QrEncoder.GetAlnumLut();
         ulong bitBuf = 0UL;
         int bitCnt = 0;
         int cwPos = 0;
@@ -372,7 +372,7 @@ public class QrEncoder {
         int size = ver * 4 + 17;
         int cells = size * size;
         // 直接共享只读功能图形模板（零矩阵拷贝）。
-        bool[] fn = QrSpec.FunctionMapReadOnly(ver);
+        bool[]? fn = QrSpec.FunctionMapReadOnly(ver);
         bool[] finalDark = new bool[cells];
         QrEncoder.InitFunctionDark(ver, finalDark, size);
 
@@ -418,7 +418,7 @@ public class QrEncoder {
     }
 
     // 按 8 种掩码特化循环外分发：消除逐像素 MaskBit 调用与整数除法取模（% 3 改为 0..2 递推计数）。
-    static void ApplyMaskInto(bool[] dark, bool[] fn, int size, int mask, QrEcl ecl, bool[] outp) {
+    static void ApplyMaskInto(bool[] dark, bool[]? fn, int size, int mask, QrEcl ecl, bool[] outp) {
         Array.Copy(dark, outp, size * size);
         if (mask == 0) {
             for (int y = 0; y < size; y = y + 1) {

@@ -71,7 +71,7 @@ public class QrFinder {
         return (a[n / 2 - 1] + a[n / 2]) / 2.0;
     }
 
-    public static List<QrFinderPattern> Find(bool[] dark, int width, int height) {
+    public static List<QrFinderPattern> Find(bool[]? dark, int width, int height) {
         List<QrScanHit> hhits = new List<QrScanHit>();
         List<int> hrows = new List<int>();
         List<int> cols = new List<int>();
@@ -100,7 +100,7 @@ public class QrFinder {
             }
         }
         if (hhits.Count == 0) { return new List<QrFinderPattern>(); }
-        return QrFinder.ClusterMatches(dark, width, height, hhits, hrows, cols, byCol);
+        return QrFinder.ClusterMatches(dark!, width, height, hhits, hrows, cols, byCol);
     }
 
     // 用竖直 3-bar 跨度交叉验证并按 (x, y) 配对点聚类；簇内存原始横向命中取中位数以抵消 tanθ 线性漂移。
@@ -123,7 +123,7 @@ public class QrFinder {
                 int hi = colIdxs[j];
                 QrScanHit h = hhits[hi];
                 int row = hrows[hi];
-                QrScanHit bestV = null;
+                QrScanHit? bestV = null;
                 for (int k = 0; k < vhits.Count; k = k + 1) {
                     QrScanHit v = vhits[k];
                     if (row < v.barLo - 0.5 || row > v.barHi + 0.5) { continue; }
@@ -157,7 +157,7 @@ public class QrFinder {
         double py = v.center;
         double tol = h.moduleSize * 0.5;
         if (tol < 1.5) { tol = 1.5; }
-        Group best = null;
+        Group? best = null;
         double bestD = 0;
         int cellSize = 16;
         int gx = (int)(px / (double)cellSize);
@@ -211,7 +211,7 @@ public class QrFinder {
     }
 
     // 在符号坐标系内匹配 5x5 校正图形以兼容旋转与斜拍；25 格必须全中避免误匹配带偏透视变换。
-    public static bool FindAlignment(QrTransform t, bool[] dark, int width, int height,
+    public static bool FindAlignment(QrTransform t, bool[]? dark, int width, int height,
                                      double symX, double symY, double[] outp) {
         double[] pt = new double[2];
         int bestBad = 999;
@@ -251,7 +251,7 @@ public class QrFinder {
         QrFinder.ScanLineBuf(dark, width, height, fixedPos, horizontal, kind, outp, new int[5], new double[2]);
     }
 
-    private static void ScanLineBuf(bool[] dark, int width, int height, int fixedPos,
+    private static void ScanLineBuf(bool[]? dark, int width, int height, int fixedPos,
                                     bool horizontal, int kind, List<QrScanHit> outp,
                                     int[] p, double[] metrics) {
         if (dark == null || outp == null || width <= 0 || height <= 0) { return; }

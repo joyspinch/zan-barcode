@@ -29,7 +29,7 @@ public class QrDecoder {
         }
     }
 
-    public static QrDecodeResult Decode(BarcodeImage img) {
+    public static QrDecodeResult? Decode(BarcodeImage img) {
         if (img == null || !img.IsValid()) {
             throw new BarcodeException(BarcodeError.InvalidImage, "image is empty or malformed");
         }
@@ -38,13 +38,13 @@ public class QrDecoder {
         int w = img.width;
         int h = img.height;
         int threshold = QrBinarizer.OtsuThreshold(img.luminance, w, h);
-        bool[] globalDark = null;
-        bool[] adaptDark = null;
+        bool[]? globalDark = null;
+        bool[]? adaptDark = null;
         int stage = 0;
         int[] st = new int[1];
         for (int mode = 0; mode < 4; mode = mode + 1) {
             st[0] = 0;
-            bool[] dark;
+            bool[]? dark;
             if (mode == 0) {
                 globalDark = QrBinarizer.Binarize(img.luminance, w, h, threshold);
                 dark = globalDark;
@@ -54,9 +54,9 @@ public class QrDecoder {
                 adaptDark = QrBinarizer.AdaptiveBinarize(img.luminance, w, h, threshold);
                 dark = adaptDark;
             } else {
-                dark = QrBinarizer.Denoise(adaptDark, w, h);
+                dark = QrBinarizer.Denoise(adaptDark!, w, h);
             }
-            QrDecodeResult r = QrDecoder.TryDecodeDark(dark, w, h, st);
+            QrDecodeResult? r = QrDecoder.TryDecodeDark(dark, w, h, st);
             if (r != null) { return r; }
             if (st[0] > stage) { stage = st[0]; }
         }
@@ -67,7 +67,7 @@ public class QrDecoder {
         throw new BarcodeException(BarcodeError.NotFound, "no QR code found in image");
     }
 
-    static QrDecodeResult TryDecodeDark(bool[] dark, int w, int h, int[] stage) {
+    static QrDecodeResult? TryDecodeDark(bool[]? dark, int w, int h, int[] stage) {
 
         List<QrFinderPattern> cands = QrFinder.Find(dark, w, h);
         if (cands.Count < 3) { return null; }
@@ -101,16 +101,16 @@ public class QrDecoder {
         if (version > 40) { version = 40; }
         size = version * 4 + 17;
 
-        QrTransform t = QrDecoder.BuildTransform(dark, w, h, size, version, ordered);
+        QrTransform? t = QrDecoder.BuildTransform(dark, w, h, size, version, ordered);
         if (t == null) { return null; }
-        bool[] modules2 = QrDecoder.Sample(t, dark, w, h, size);
+        bool[]? modules2 = QrDecoder.Sample(t, dark, w, h, size);
         if (modules2 == null) { return null; }
-        QrFormat.QrFormatInfo fmt = QrFormat.ReadMatrix(modules2, size);
+        QrFormat.QrFormatInfo? fmt = QrFormat.ReadMatrix(modules2, size);
         if (fmt == null) { return null; }
 
-        int[] codewords = QrDecoder.ReadCodewords(modules2, size, version, fmt.mask, QrSpec.TotalCodewords(version));
+        int[]? codewords = QrDecoder.ReadCodewords(modules2, size, version, fmt.mask, QrSpec.TotalCodewords(version));
         if (codewords == null) { return null; }
-        int[] data = QrDecoder.DecodeBlocks(codewords, version, fmt.ecl);
+        int[]? data = QrDecoder.DecodeBlocks(codewords, version, fmt.ecl);
         if (data == null) { return null; }
 
         QrDecodeResult res = new QrDecodeResult();
@@ -151,9 +151,9 @@ public class QrDecoder {
             }
         }
         double bestScore = -1e30;
-        QrFinderPattern bt0 = null;
-        QrFinderPattern bt1 = null;
-        QrFinderPattern bt2 = null;
+        QrFinderPattern? bt0 = null;
+        QrFinderPattern? bt1 = null;
+        QrFinderPattern? bt2 = null;
         for (int i = 0; i < limit - 2; i = i + 1) {
             for (int j = i + 1; j < limit - 1; j = j + 1) {
                 for (int k = j + 1; k < limit; k = k + 1) {
@@ -187,42 +187,42 @@ public class QrDecoder {
         return -(legErr + hypErr + mErr);
     }
 
-    static bool OrderTriple(QrFinderPattern p0, QrFinderPattern p1, QrFinderPattern p2, QrFinderPattern[] sel) {
-        double d01 = QrFinder.Distance(p0.x, p0.y, p1.x, p1.y);
-        double d02 = QrFinder.Distance(p0.x, p0.y, p2.x, p2.y);
-        double d12 = QrFinder.Distance(p1.x, p1.y, p2.x, p2.y);
-        QrFinderPattern tl;
-        QrFinderPattern pa;
-        QrFinderPattern pb;
+    static bool OrderTriple(QrFinderPattern p0, QrFinderPattern? p1, QrFinderPattern? p2, QrFinderPattern[] sel) {
+        double d01 = QrFinder.Distance(p0.x, p0.y, p1!.x, p1!.y);
+        double d02 = QrFinder.Distance(p0.x, p0.y, p2!.x, p2!.y);
+        double d12 = QrFinder.Distance(p1!.x, p1!.y, p2!.x, p2!.y);
+        QrFinderPattern? tl;
+        QrFinderPattern? pa;
+        QrFinderPattern? pb;
         if (d12 >= d01 && d12 >= d02) { tl = p0; pa = p1; pb = p2; }
         else if (d02 >= d01 && d02 >= d12) { tl = p1; pa = p0; pb = p2; }
         else { tl = p2; pa = p0; pb = p1; }
-        double cross = (pa.x - tl.x) * (pb.y - tl.y) - (pa.y - tl.y) * (pb.x - tl.x);
+        double cross = (pa!.x - tl!.x) * (pb!.y - tl!.y) - (pa!.y - tl!.y) * (pb!.x - tl!.x);
         sel[0] = tl;
         sel[1] = cross < 0 ? pb : pa;
         sel[2] = cross < 0 ? pa : pb;
         return true;
     }
 
-    static QrTransform BuildTransform(bool[] dark, int w, int h, int size, int version, double[] ordered) {
+    static QrTransform? BuildTransform(bool[]? dark, int w, int h, int size, int version, double[] ordered) {
         double tlX = ordered[0]; double tlY = ordered[1];
         double trX = ordered[2]; double trY = ordered[3];
         double blX = ordered[4]; double blY = ordered[5];
         double s1 = 3.5;
         double s2 = (double)size - 3.5;
         double s3 = (double)size - 6.5;
-        QrTransform affine = QrTransform.Affine(s1, s1, tlX, tlY, s2, s1, trX, trY, s1, s2, blX, blY);
+        QrTransform? affine = QrTransform.Affine(s1, s1, tlX, tlY, s2, s1, trX, trY, s1, s2, blX, blY);
         if (affine == null || version < 2) { return affine; } // 版本 1 无校正图形
         double[] found = new double[2];
         if (QrFinder.FindAlignment(affine, dark, w, h, s3, s3, found)) {
-            QrTransform proj = QrTransform.Projective(
+            QrTransform? proj = QrTransform.Projective(
                 s1, s1, tlX, tlY, s2, s1, trX, trY, s1, s2, blX, blY, s3, s3, found[0], found[1]);
             if (proj != null) { return proj; }
         }
         return affine;
     }
 
-    static bool[] Sample(QrTransform t, bool[] dark, int w, int h, int size) {
+    static bool[]? Sample(QrTransform t, bool[]? dark, int w, int h, int size) {
         bool[] outp = new bool[size * size];
         double[] pt = new double[2];
         for (int row = 0; row < size; row = row + 1) {
@@ -237,7 +237,7 @@ public class QrDecoder {
         return outp;
     }
 
-    static int[] ReadCodewords(bool[] modules, int size, int version, int mask, int totalCw) {
+    static int[]? ReadCodewords(bool[] modules, int size, int version, int mask, int totalCw) {
         bool[] fn = QrSpec.FunctionMap(version);
         int[] cw = new int[totalCw];
         int bit = 0;
@@ -262,7 +262,7 @@ public class QrDecoder {
         return cw;
     }
 
-    static int[] DecodeBlocks(int[] codewords, int version, QrEcl ecl) {
+    static int[]? DecodeBlocks(int[] codewords, int version, QrEcl ecl) {
         int[] plan = QrSpec.BlockPlan(version, ecl);
         int k1 = plan[0]; int d1 = plan[1]; int k2 = plan[2]; int d2 = plan[3];
         int numBlocks = k1 + k2;

@@ -41,7 +41,7 @@ public class QrTransform {
     //
     // 源点用**模块连续坐标**（第 i 个模块的中心在 i+0.5），所以三个定位
     // 图形的中心对应 (3.5, 3.5) / (size-3.5, 3.5) / (3.5, size-3.5)。
-    public static QrTransform Affine(
+    public static QrTransform? Affine(
         double x0, double y0, double u0, double v0,
         double x1, double y1, double u1, double v1,
         double x2, double y2, double u2, double v2) {
@@ -56,7 +56,7 @@ public class QrTransform {
         QrTransform.RowV(m, 3, x1, y1, v1);
         QrTransform.RowU(m, 4, x2, y2, u2);
         QrTransform.RowV(m, 5, x2, y2, v2);
-        double[] sol = QrTransform.Solve(m, 6);
+        double[]? sol = QrTransform.Solve(m, 6);
         if (sol == null) { return null; }
         QrTransform t = new QrTransform();
         t.a = sol[0]; t.b = sol[1]; t.c = sol[2];
@@ -66,7 +66,7 @@ public class QrTransform {
     }
 
     // 投影变换：4 个点对（源坐标 -> 目标坐标）。
-    public static QrTransform Projective(
+    public static QrTransform? Projective(
         double x0, double y0, double u0, double v0,
         double x1, double y1, double u1, double v1,
         double x2, double y2, double u2, double v2,
@@ -84,7 +84,7 @@ public class QrTransform {
         QrTransform.RowP(m, 5, x2, y2, v2, false);
         QrTransform.RowP(m, 6, x3, y3, u3, true);
         QrTransform.RowP(m, 7, x3, y3, v3, false);
-        double[] sol = QrTransform.Solve(m, 8);
+        double[]? sol = QrTransform.Solve(m, 8);
         if (sol == null) { return null; }
         QrTransform t = new QrTransform();
         t.a = sol[0]; t.b = sol[1]; t.c = sol[2];
@@ -133,7 +133,7 @@ public class QrTransform {
 
     // 高斯消元（部分主元）解 n 元线性方程组。
     // m 是 n×(n+1) 的行主序矩阵；返回解向量，解不出来返回 null。
-    public static double[] Solve(double[] m, int n) {
+    public static double[]? Solve(double[] m, int n) {
         int width = n + 1;
         for (int col = 0; col < n; col = col + 1) {
             // 选主元

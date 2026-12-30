@@ -17,17 +17,17 @@ public class BarcodeScanner {
             throw new BarcodeException(BarcodeError.InvalidImage,
                 "image is empty or malformed");
         }
-        QrDecoder.QrDecodeResult r = QrDecoder.Decode(img);
+        QrDecoder.QrDecodeResult? r = QrDecoder.Decode(img);
         BarcodeResult outp = new BarcodeResult();
         outp.format = "QR";
-        outp.text = r.text;
-        outp.bytes = r.bytes;
-        outp.version = r.version;
-        outp.size = r.size;
-        outp.ecl = r.ecl;
-        outp.mask = r.mask;
-        outp.moduleSize = r.moduleSize;
-        outp.corners = r.corners;
+        outp.text = r!.text;
+        outp.bytes = r!.bytes;
+        outp.version = r!.version;
+        outp.size = r!.size;
+        outp.ecl = r!.ecl;
+        outp.mask = r!.mask;
+        outp.moduleSize = r!.moduleSize;
+        outp.corners = r!.corners;
         return outp;
     }
 
